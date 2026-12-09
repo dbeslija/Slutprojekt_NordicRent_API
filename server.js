@@ -7,29 +7,28 @@ Handles HTTP requests and coordinates data operations between MySQL and MongoDB.
 
 require('dotenv').config();
 
-const express = require('express');
+const { createApp } = require('./app');
+const app = createApp();
+
+
 // Database connections
-const pool = require('./connections/mysql');
+const pool = require('./src/db/mysql');
+
 const {
     connectMongo,
     reportsCollection
-} = require('./connections/mongodb');
+} = require('./src/db/mongodb');
 
-// Input validation functions
-const {
-    positiveId,
-    validEquipment,
-    validBooking,
-    validReport
-} = require('./validation');
+const { positiveId, validEquipment } =
+    require('./src/validators/equipment');
+
+const { validBooking } =
+    require('./src/validators/booking');
+
+const { validReport } =
+    require('./src/validators/reports');
 
 // Create Express application
-const app = express();
-
-// Parse incoming JSON request bodies
-app.use(express.json());
-
-
 // Database error handling
 
 function dbFailure(error, res) {
