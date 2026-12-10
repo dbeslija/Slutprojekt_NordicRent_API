@@ -1,0 +1,84 @@
+'use strict';
+
+const express = require('express');
+
+const pool = require('../db/mysql');
+
+const { EquipmentRepository } =
+    require('../repositories/EquipmentRepository');
+const { EquipmentService } =
+    require('../services/EquipmentService');
+const { positiveId, validEquipment } =
+    require('../validators/equipment');
+
+const { asyncRoute } = require('../middleware/asyncRoute');
+
+const equipmentRepository = new EquipmentRepository(pool);
+const equipmentService = new EquipmentService(equipmentRepository);
+
+const router = express.Router();
+
+// GET – Retrieve all equipment
+router.get('/', asyncRoute(async (req, res) => {
+
+    const equipment = await equipmentService.getAllEquipment();
+
+    return res.json(equipment);
+}));
+
+// POST – Create equipment
+router.post('/', asyncRoute(async (req, res) => {
+
+    if (!validEquipment(req.body)) {
+        return res.status(400).json({
+            error: 'Invalid equipment data'
+        });
+    }
+
+    const equipmentId = await equipmentService.createEquipment(req.body);
+
+    return res.status(201).json({
+        message: 'Equipment created successfully',
+        equipment_id: equipmentId
+    });
+}));
+
+// PUT – Update equipment
+router.put('/:id', asyncRoute(async (req, res) => {
+
+    const { id } = req.params;
+
+    if (!positiveId(id) || !validEquipment(req.body)) {
+        return res.status(400).json({
+            error: 'Invalid equipment data'
+        });
+    }
+
+    await equipmentService.updateEquipment(id, req.body);
+
+    return res.json({
+        message: 'Equipment updated successfully',
+        equipment_id: Number(id)
+    });
+}));
+
+// DELETE – Remove equipment
+router.delete('/:id', asyncRoute(async (req, res) => {
+
+    const { id } = req.params;
+
+    if (!positiveId(id)) {
+        return res.status(400).json({
+            error: 'Invalid equipment ID'
+        });
+    }
+
+    await equipmentService.deleteEquipment(id);
+
+    return res.json({
+        message: 'Equipment deleted successfully',
+        equipment_id: Number(id)
+    });
+}));
+
+module.exports = router;
