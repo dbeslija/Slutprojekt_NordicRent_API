@@ -2,13 +2,25 @@
 
 const { ApiError } = require('../utils/ApiError');
 
+function toApiEquipment(equipment) {
+    return {
+        id: equipment.equipment_id,
+        name: equipment.equipment_name,
+        category: equipment.category_name,
+        depot: equipment.depot_name,
+        dailyRate: Number(equipment.daily_price),
+        status: equipment.status
+    };
+}
 class EquipmentService {
     constructor(repository) {
         this.repository = repository;
     }
 
-    async getAllEquipment() {
-        return await this.repository.findAll();
+    async getAllEquipment(filters = {}) {
+        const equipment = await this.repository.findAll(filters);
+
+        return equipment.map(toApiEquipment);
     }
 
     async createEquipment(equipment) {
@@ -26,13 +38,18 @@ class EquipmentService {
             );
         }
 
-        return equipment;
+        return toApiEquipment(equipment);
     }
 
     async updateEquipment(id, equipment) {
         await this.getEquipmentById(id);
 
         return await this.repository.update(id, equipment);
+    }
+    async patchEquipment(id, equipment) {
+        await this.getEquipmentById(id);
+
+        return await this.repository.patch(id, equipment);
     }
 
     async deleteEquipment(id) {

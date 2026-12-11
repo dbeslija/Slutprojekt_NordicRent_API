@@ -8,6 +8,80 @@ const { asyncRoute } = require('../middleware/asyncRoute');
 
 const router = express.Router();
 
+// GET – Retrieve all bookings
+router.get('/', asyncRoute(async (req, res) => {
+
+    const [bookings] = await pool.execute(
+        `SELECT
+            b.booking_id,
+            DATE_FORMAT(b.start_date, '%Y-%m-%d') AS start_date,
+            DATE_FORMAT(b.end_date, '%Y-%m-%d') AS end_date,
+            b.booking_status,
+            c.first_name,
+            c.last_name,
+            d.depot_name
+         FROM bookings AS b
+         JOIN customers AS c
+            ON b.customer_id = c.customer_id
+         JOIN depots AS d
+            ON b.depot_id = d.depot_id
+         ORDER BY b.booking_id ASC`
+    );
+
+    return res.json(bookings);
+}));
+
+// GET – Retrieve one booking with its booking lines
+router.get('/:id', asyncRoute(async (req, res) => {
+
+    const { id } = req.params;
+
+    // Retrieve the booking
+    const [bookings] = await pool.execute(
+        `SELECT
+            b.booking_id,
+            DATE_FORMAT(b.start_date, '%Y-%m-%d') AS start_date,
+            DATE_FORMAT(b.end_date, '%Y-%m-%d') AS end_date,
+            b.booking_status,
+            c.first_name,
+            c.last_name,
+            d.depot_name
+         FROM bookings AS b
+         JOIN customers AS c
+            ON b.customer_id = c.customer_id
+         JOIN depots AS d
+            ON b.depot_id = d.depot_id
+         WHERE b.booking_id = ?`,
+        [id]
+    );
+
+    // Check if the booking exists
+    if (bookings.length === 0) {
+        return res.status(404).json({
+            error: 'Booking not found'
+        });
+    }
+
+    // Retrieve booking lines
+    const [bookingLines] = await pool.execute(
+        `SELECT
+            e.equipment_name,
+            e.daily_price,
+            bl.quantity
+         FROM booking_lines AS bl
+         JOIN equipment AS e
+            ON bl.equipment_id = e.equipment_id
+         WHERE bl.booking_id = ?
+         ORDER BY bl.booking_line_id ASC`,
+        [id]
+    );
+
+    return res.json({
+        ...bookings[0],
+        booking_lines: bookingLines
+    });
+}));
+
 // POST – Create booking with SQL transaction
 router.post('/', asyncRoute(async (req, res) => {
 

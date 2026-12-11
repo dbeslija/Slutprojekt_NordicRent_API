@@ -15,37 +15,146 @@ function isObject(value) {
         && !Array.isArray(value);
 }
 
+
 // Check that equipment data is valid
 function validEquipment(body) {
     return isObject(body)
 
-        // Equipment name must be a non-empty string
-        && typeof body.equipment_name === 'string'
-        && body.equipment_name.trim().length > 0
-        && body.equipment_name.trim().length <= 100
+        // Equipment name
+        && typeof body.name === 'string'
+        && body.name.trim().length > 0
+        && body.name.trim().length <= 100
 
-        // Daily price must be a valid number with up to two decimals
-        // The value must fit the MySQL DECIMAL(10,2) column
+        // Daily rate
         && (
-            typeof body.daily_price === 'number'
+            typeof body.dailyRate === 'number'
             || (
-                typeof body.daily_price === 'string'
-                && body.daily_price.trim() !== ''
+                typeof body.dailyRate === 'string'
+                && body.dailyRate.trim() !== ''
             )
         )
-        && Number.isFinite(Number(body.daily_price))
-        && Number(body.daily_price) >= 0
-        && Number(body.daily_price) <= 99999999.99
-        && /^\d+(\.\d{1,2})?$/.test(String(body.daily_price).trim())
+        && Number.isFinite(Number(body.dailyRate))
+        && Number(body.dailyRate) >= 0
+        && Number(body.dailyRate) <= 99999999.99
+        && /^\d+(\.\d{1,2})?$/.test(String(body.dailyRate).trim())
 
-        // Category and depot must have positive IDs
-        && positiveId(body.category_id)
-        && positiveId(body.depot_id);
+        // Category and depot IDs
+        && positiveId(body.category)
+        && positiveId(body.depot)
+
+        // Equipment status
+        && ['available', 'unavailable'].includes(body.status);
+}
+
+
+function validEquipmentPatch(body) {
+    if (!isObject(body)) {
+        return false;
+    }
+
+    // At least one allowed field must be provided
+    const allowedFields = [
+        'name',
+        'dailyRate',
+        'category',
+        'depot',
+        'status'
+    ];
+
+    const keys = Object.keys(body);
+
+    if (keys.length === 0 || !keys.every(key => allowedFields.includes(key))) {
+        return false;
+    }
+
+    // Validate name only if provided
+    if ('name' in body) {
+        if (
+            typeof body.name !== 'string'
+            || body.name.trim().length === 0
+            || body.name.trim().length > 100
+        ) {
+            return false;
+        }
+    }
+
+    // Validate dailyRate only if provided
+    if ('dailyRate' in body) {
+        if (
+            !(
+                typeof body.dailyRate === 'number'
+                || (
+                    typeof body.dailyRate === 'string'
+                    && body.dailyRate.trim() !== ''
+                )
+            )
+            || !Number.isFinite(Number(body.dailyRate))
+            || Number(body.dailyRate) < 0
+            || Number(body.dailyRate) > 99999999.99
+            || !/^\d+(\.\d{1,2})?$/.test(String(body.dailyRate).trim())
+        ) {
+            return false;
+        }
+    }
+
+    // Validate category and depot only if provided
+    if ('category' in body && !positiveId(body.category)) {
+        return false;
+    }
+
+    if ('depot' in body && !positiveId(body.depot)) {
+        return false;
+    }
+
+    // Validate status only if provided
+    if (
+        'status' in body
+        && !['available', 'unavailable'].includes(body.status)
+    ) {
+        return false;
+    }
+
+    return true;
+}
+
+// Validate equipment list filters
+function validEquipmentFilters(filters) {
+    const allowedSortValues = [
+        'name',
+        '-name',
+        'dailyRate',
+        '-dailyRate'
+    ];
+
+    if (filters.status !== undefined
+        && !['available', 'unavailable'].includes(filters.status)) {
+        return false;
+    }
+
+    if (filters.category !== undefined
+        && (typeof filters.category !== 'string'
+            || filters.category.trim().length < 2)) {
+        return false;
+    }
+
+    if (filters.depot !== undefined
+        && (typeof filters.depot !== 'string'
+            || filters.depot.trim().length < 2)) {
+        return false;
+    }
+
+    if (filters.sort !== undefined
+        && !allowedSortValues.includes(filters.sort)) {
+        return false;
+    }
+
+    return true;
 }
 
 module.exports = {
     positiveId,
     isObject,
-    validEquipment
+    validEquipment,
+    validEquipmentPatch,
+    validEquipmentFilters
 };
-

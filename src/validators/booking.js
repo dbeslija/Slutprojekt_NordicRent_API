@@ -62,7 +62,16 @@ function validBooking(body) {
         ).size === body.booking_lines.length;
 }
 
+// Check that booking status is valid
+function validBookingStatus(body) {
+    return isObject(body)
+        && Object.keys(body).length === 1
+        && ['pending', 'confirmed', 'cancelled', 'completed']
+            .includes(body.booking_status);
+}
+
 module.exports = {
     validDate,
-    validBooking
+    validBooking,
+    validBookingStatus
 };

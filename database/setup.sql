@@ -80,8 +80,14 @@ CREATE TABLE IF NOT EXISTS equipment(
     CHECK (daily_price >= 0)
 )ENGINE=InnoDB    DEFAULT  CHARSET=utf8mb4;
 
+-- Add a status column to the equipment table to indicate availability
+ALTER TABLE equipment
+ADD COLUMN status ENUM('available', 'unavailable')
+NOT NULL DEFAULT 'available';
+
 -- Show equipment table structure
 DESCRIBE equipment;
+
 
 -------------------------------------------------------------------------------------------------------
 -- Create table 'bookings'
