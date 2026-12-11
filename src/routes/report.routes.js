@@ -10,11 +10,12 @@ const { positiveId } = require('../validators/equipment');
 const { validReport } = require('../validators/reports');
 
 const { asyncRoute } = require('../middleware/asyncRoute');
+const { requireJsonBody } = require('../middleware/requireJsonBody');
 
 const router = express.Router();
 
 // POST – Create equipment report in MongoDB
-router.post('/', asyncRoute(async (req, res) => {
+router.post('/', requireJsonBody, asyncRoute(async (req, res) => {
 
     // Validate incoming report data
     if (!validReport(req.body)) {

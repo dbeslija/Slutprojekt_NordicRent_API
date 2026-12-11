@@ -3,8 +3,13 @@
 const express = require('express');
 const pool = require('../db/mysql');
 
-const { validBooking } = require('../validators/booking');
+const {
+    validBooking,
+    validBookingStatus
+} = require('../validators/booking');
+
 const { asyncRoute } = require('../middleware/asyncRoute');
+const { requireJsonBody } = require('../middleware/requireJsonBody');
 
 const router = express.Router();
 
@@ -81,9 +86,56 @@ router.get('/:id', asyncRoute(async (req, res) => {
         booking_lines: bookingLines
     });
 }));
+// PATCH – Update booking status
+router.patch('/:id/status', requireJsonBody, asyncRoute(async (req, res) => {
+
+    const id = Number(req.params.id);
+
+    // Check that booking ID is valid
+    if (!Number.isSafeInteger(id) || id <= 0) {
+        return res.status(400).json({
+            error: 'Invalid booking ID'
+        });
+    }
+
+    // Validate booking status
+    if (!validBookingStatus(req.body)) {
+        return res.status(400).json({
+            error: 'Invalid booking status'
+        });
+    }
+
+    // Check that booking exists
+    const [bookings] = await pool.execute(
+        `SELECT booking_id
+         FROM bookings
+         WHERE booking_id = ?`,
+        [id]
+    );
+
+    if (bookings.length === 0) {
+        return res.status(404).json({
+            error: 'Booking not found'
+        });
+    }
+
+    // Update booking status
+    await pool.execute(
+        `UPDATE bookings
+         SET booking_status = ?
+         WHERE booking_id = ?`,
+        [req.body.booking_status, id]
+    );
+
+    return res.json({
+        booking_id: id,
+        booking_status: req.body.booking_status
+    });
+
+}));
 
 // POST – Create booking with SQL transaction
-router.post('/', asyncRoute(async (req, res) => {
+router.post('/', requireJsonBody, asyncRoute(async (req, res) => {
 
     let connection;
 

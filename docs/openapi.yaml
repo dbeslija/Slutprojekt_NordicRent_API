@@ -1,0 +1,528 @@
+openapi: 3.0.3
+
+info:
+  title: NordicRent API
+  description: REST API for managing equipment rentals, bookings and reports.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:3007
+    description: Local development server
+
+paths:
+  /api/health:
+    get:
+      summary: Check API health
+      description: Checks whether the NordicRent API is responding.
+      responses:
+        '200':
+          description: API is running
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  project:
+                    type: string
+                    example: nordicrent
+  /api/equipment:
+    get:
+      summary: Get all equipment
+      description: Returns equipment with optional filtering and sorting.
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [available, unavailable]
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: depot
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [name, -name, dailyRate, -dailyRate]
+      responses:
+        '200':
+          description: List of equipment
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    name:
+                      type: string
+                    category:
+                      type: string
+                    depot:
+                      type: string
+                    dailyRate:
+                      type: number
+                    status:
+                      type: string
+                      enum: [available, unavailable]
+  /api/equipment/{id}:
+    get:
+      summary: Get equipment by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Equipment found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  name:
+                    type: string
+                  category:
+                    type: string
+                  depot:
+                    type: string
+                  dailyRate:
+                    type: number
+                  status:
+                    type: string
+                    enum: [available, unavailable]
+        '400':
+          description: Invalid equipment ID
+        '404':
+          description: Equipment not found
+    post:
+      summary: Create new equipment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - category
+                - depot
+                - dailyRate
+                - status
+              properties:
+                name:
+                  type: string
+                  example: API Test Tent
+                category:
+                  type: integer
+                  example: 1
+                depot:
+                  type: integer
+                  example: 1
+                dailyRate:
+                  type: number
+                  example: 85
+                status:
+                  type: string
+                  enum: [available, unavailable]
+                  example: available
+      responses:
+        '201':
+          description: Equipment created successfully
+        '400':
+          description: Invalid equipment data
+        '409':
+          description: Equipment already exists
+        '415':
+          description: Unsupported media type
+    put:
+      summary: Update equipment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - category
+                - depot
+                - dailyRate
+                - status
+              properties:
+                name:
+                  type: string
+                category:
+                  type: integer
+                depot:
+                  type: integer
+                dailyRate:
+                  type: number
+                status:
+                  type: string
+                  enum: [available, unavailable]
+      responses:
+        '200':
+          description: Equipment updated successfully
+        '400':
+          description: Invalid equipment data or ID
+        '404':
+          description: Equipment not found
+        '409':
+          description: Database conflict
+        '415':
+          description: Unsupported media type
+    patch:
+      summary: Partially update equipment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                name:
+                  type: string
+                category:
+                  type: integer
+                depot:
+                  type: integer
+                dailyRate:
+                  type: number
+                status:
+                  type: string
+                  enum: [available, unavailable]
+      responses:
+        '200':
+          description: Equipment updated successfully
+        '400':
+          description: Invalid equipment data or ID
+        '404':
+          description: Equipment not found
+        '409':
+          description: Database conflict
+        '415':
+          description: Unsupported media type
+    delete:
+      summary: Delete equipment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Equipment deleted successfully
+        '400':
+          description: Invalid equipment ID
+        '404':
+          description: Equipment not found
+        '409':
+          description: Equipment cannot be deleted because it is referenced by a booking
+  /api/categories:
+    get:
+      summary: Get all categories
+      responses:
+        '200':
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    category_id:
+                      type: integer
+                    category_name:
+                      type: string
+
+  /api/depots:
+    get:
+      summary: Get all depots
+      responses:
+        '200':
+          description: List of depots
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    depot_id:
+                      type: integer
+                    depot_name:
+                      type: string
+                    district:
+                      type: string
+                    phone:
+                      type: string
+  /api/bookings:
+    get:
+      summary: Get all bookings
+      description: Returns all bookings with customer and depot information.
+      responses:
+        '200':
+          description: List of bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    booking_id:
+                      type: integer
+                    start_date:
+                      type: string
+                      format: date
+                    end_date:
+                      type: string
+                      format: date
+                    booking_status:
+                      type: string
+                      enum: [pending, confirmed, cancelled, completed]
+                    first_name:
+                      type: string
+                    last_name:
+                      type: string
+                    depot_name:
+                      type: string
+  /api/bookings/{id}:
+    get:
+      summary: Get booking by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Booking found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  booking_id:
+                    type: integer
+                  start_date:
+                    type: string
+                    format: date
+                  end_date:
+                    type: string
+                    format: date
+                  booking_status:
+                    type: string
+                    enum: [pending, confirmed, cancelled, completed]
+                  first_name:
+                    type: string
+                  last_name:
+                    type: string
+                  depot_name:
+                    type: string
+                  booking_lines:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        equipment_name:
+                          type: string
+                        daily_price:
+                          type: string
+                        quantity:
+                          type: integer
+        '404':
+          description: Booking not found
+    post:
+      summary: Create a booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - customer_id
+                - depot_id
+                - start_date
+                - end_date
+                - booking_lines
+              properties:
+                customer_id:
+                  type: integer
+                  example: 1
+                depot_id:
+                  type: integer
+                  example: 1
+                start_date:
+                  type: string
+                  format: date
+                  example: '2026-12-20'
+                end_date:
+                  type: string
+                  format: date
+                  example: '2026-12-22'
+                booking_lines:
+                  type: array
+                  items:
+                    type: object
+                    required:
+                      - equipment_id
+                      - quantity
+                    properties:
+                      equipment_id:
+                        type: integer
+                        example: 1
+                      quantity:
+                        type: integer
+                        example: 1
+      responses:
+        '201':
+          description: Booking created successfully
+        '400':
+          description: Invalid booking data
+        '409':
+          description: Booking conflict
+        '415':
+          description: Unsupported media type
+  /api/bookings/{id}/status:
+    patch:
+      summary: Update booking status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - booking_status
+              properties:
+                booking_status:
+                  type: string
+                  enum: [pending, confirmed, cancelled, completed]
+                  example: confirmed
+      responses:
+        '200':
+          description: Booking status updated successfully
+        '400':
+          description: Invalid booking ID or status
+        '404':
+          description: Booking not found
+        '415':
+          description: Unsupported media type
+  /api/reports:
+    post:
+      summary: Create an equipment report
+      description: Creates an equipment report stored in MongoDB.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - equipmentId
+                - notes
+                - checklist
+                - damageFlag
+              properties:
+                equipmentId:
+                  type: integer
+                  example: 1
+                notes:
+                  type: string
+                  example: Equipment checked
+                checklist:
+                  type: array
+                  items:
+                    type: string
+                  example:
+                    - Equipment inspected
+                    - Accessories checked
+                damageFlag:
+                  type: boolean
+                  example: false
+      responses:
+        '201':
+          description: Report created successfully
+        '400':
+          description: Invalid report data
+        '404':
+          description: Equipment not found
+        '415':
+          description: Unsupported media type
+  /api/reports/equipment/{id}:
+    get:
+      summary: Get reports for equipment
+      description: Returns equipment reports stored in MongoDB, newest first.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: List of equipment reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    equipmentId:
+                      type: integer
+                    notes:
+                      type: string
+                    checklist:
+                      type: array
+                      items:
+                        type: string
+                    damageFlag:
+                      type: boolean
+                    createdAt:
+                      type: string
+                      format: date-time
+        '400':
+          description: Invalid equipment ID

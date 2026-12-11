@@ -16,6 +16,9 @@ const {
     validEquipmentFilters
 } = require('../validators/equipment');
 
+const { requireJsonBody } =
+    require('../middleware/requireJsonBody');
+
 const { asyncRoute } = require('../middleware/asyncRoute');
 
 const equipmentRepository = new EquipmentRepository(pool);
@@ -37,7 +40,7 @@ router.get('/', asyncRoute(async (req, res) => {
             error: 'Invalid equipment filters'
         });
     }
-    
+
     const equipment = await equipmentService.getAllEquipment(filters);
 
     return res.json(equipment);
@@ -60,7 +63,7 @@ router.get('/:id', asyncRoute(async (req, res) => {
 }));
 
 // POST – Create equipment
-router.post('/', asyncRoute(async (req, res) => {
+router.post('/', requireJsonBody, asyncRoute(async (req, res) => {
 
     if (!validEquipment(req.body)) {
         return res.status(400).json({
@@ -77,7 +80,7 @@ router.post('/', asyncRoute(async (req, res) => {
 }));
 
 // PUT – Update equipment
-router.put('/:id', asyncRoute(async (req, res) => {
+router.put('/:id', requireJsonBody, asyncRoute(async (req, res) => {
 
     const { id } = req.params;
 
@@ -97,7 +100,7 @@ router.put('/:id', asyncRoute(async (req, res) => {
 
 
 // PATCH – Partially update equipment
-router.patch('/:id', asyncRoute(async (req, res) => {
+router.patch('/:id', requireJsonBody, asyncRoute(async (req, res) => {
 
     const { id } = req.params;
 
