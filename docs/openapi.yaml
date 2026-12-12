@@ -78,6 +78,51 @@ paths:
                     status:
                       type: string
                       enum: [available, unavailable]
+    post:
+      summary: Create new equipment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - category
+                - depot
+                - dailyRate
+                - status
+              properties:
+                name:
+                  type: string
+                  example: API Test Tent
+                category:
+                  type: string
+                  example: Camping
+                depot:
+                  type: string
+                  example: NordicRent Göteborg City
+                dailyRate:
+                  type: number
+                  example: 85
+                status:
+                  type: string
+                  enum: [available, unavailable]
+                  example: available
+      responses:
+        '201':
+          description: Equipment created successfully
+          headers:
+            Location:
+              description: URL of the newly created equipment
+              schema:
+                type: string
+        '400':
+          description: Invalid equipment data
+        '409':
+          description: Equipment already exists
+        '415':
+          description: Unsupported media type
   /api/equipment/{id}:
     get:
       summary: Get equipment by ID
@@ -112,46 +157,6 @@ paths:
           description: Invalid equipment ID
         '404':
           description: Equipment not found
-    post:
-      summary: Create new equipment
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - name
-                - category
-                - depot
-                - dailyRate
-                - status
-              properties:
-                name:
-                  type: string
-                  example: API Test Tent
-                category:
-                  type: integer
-                  example: 1
-                depot:
-                  type: integer
-                  example: 1
-                dailyRate:
-                  type: number
-                  example: 85
-                status:
-                  type: string
-                  enum: [available, unavailable]
-                  example: available
-      responses:
-        '201':
-          description: Equipment created successfully
-        '400':
-          description: Invalid equipment data
-        '409':
-          description: Equipment already exists
-        '415':
-          description: Unsupported media type
     put:
       summary: Update equipment
       parameters:
@@ -176,9 +181,9 @@ paths:
                 name:
                   type: string
                 category:
-                  type: integer
+                  type: string
                 depot:
-                  type: integer
+                  type: string
                 dailyRate:
                   type: number
                 status:
@@ -214,9 +219,9 @@ paths:
                 name:
                   type: string
                 category:
-                  type: integer
+                  type: string
                 depot:
-                  type: integer
+                  type: string
                 dailyRate:
                   type: number
                 status:
@@ -242,7 +247,7 @@ paths:
           schema:
             type: integer
       responses:
-        '200':
+        '204':
           description: Equipment deleted successfully
         '400':
           description: Invalid equipment ID
@@ -320,53 +325,6 @@ paths:
                       type: string
                     depot_name:
                       type: string
-  /api/bookings/{id}:
-    get:
-      summary: Get booking by ID
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        '200':
-          description: Booking found
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  booking_id:
-                    type: integer
-                  start_date:
-                    type: string
-                    format: date
-                  end_date:
-                    type: string
-                    format: date
-                  booking_status:
-                    type: string
-                    enum: [pending, confirmed, cancelled, completed]
-                  first_name:
-                    type: string
-                  last_name:
-                    type: string
-                  depot_name:
-                    type: string
-                  booking_lines:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        equipment_name:
-                          type: string
-                        daily_price:
-                          type: string
-                        quantity:
-                          type: integer
-        '404':
-          description: Booking not found
     post:
       summary: Create a booking
       requestBody:
@@ -419,6 +377,53 @@ paths:
           description: Booking conflict
         '415':
           description: Unsupported media type
+  /api/bookings/{id}:
+    get:
+      summary: Get booking by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Booking found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  booking_id:
+                    type: integer
+                  start_date:
+                    type: string
+                    format: date
+                  end_date:
+                    type: string
+                    format: date
+                  booking_status:
+                    type: string
+                    enum: [pending, confirmed, cancelled, completed]
+                  first_name:
+                    type: string
+                  last_name:
+                    type: string
+                  depot_name:
+                    type: string
+                  booking_lines:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        equipment_name:
+                          type: string
+                        daily_price:
+                          type: string
+                        quantity:
+                          type: integer
+        '404':
+          description: Booking not found
   /api/bookings/{id}/status:
     patch:
       summary: Update booking status
