@@ -16,7 +16,6 @@ function isObject(value) {
 }
 
 
-// Check that equipment data is valid
 function validEquipment(body) {
     return isObject(body)
 
@@ -38,9 +37,11 @@ function validEquipment(body) {
         && Number(body.dailyRate) <= 99999999.99
         && /^\d+(\.\d{1,2})?$/.test(String(body.dailyRate).trim())
 
-        // Category and depot IDs
-        && positiveId(body.category)
-        && positiveId(body.depot)
+        // Category and depot names
+        && typeof body.category === 'string'
+        && body.category.trim().length >= 2
+        && typeof body.depot === 'string'
+        && body.depot.trim().length >= 2
 
         // Equipment status
         && ['available', 'unavailable'].includes(body.status);
@@ -97,14 +98,26 @@ function validEquipmentPatch(body) {
         }
     }
 
-    // Validate category and depot only if provided
-    if ('category' in body && !positiveId(body.category)) {
-        return false;
-    }
+  // Validate category and depot names only if provided
+if (
+    'category' in body
+    && (
+        typeof body.category !== 'string'
+        || body.category.trim().length < 2
+    )
+) {
+    return false;
+}
 
-    if ('depot' in body && !positiveId(body.depot)) {
-        return false;
-    }
+if (
+    'depot' in body
+    && (
+        typeof body.depot !== 'string'
+        || body.depot.trim().length < 2
+    )
+) {
+    return false;
+}
 
     // Validate status only if provided
     if (

@@ -73,10 +73,13 @@ router.post('/', requireJsonBody, asyncRoute(async (req, res) => {
 
     const equipmentId = await equipmentService.createEquipment(req.body);
 
-    return res.status(201).json({
-        message: 'Equipment created successfully',
-        equipment_id: equipmentId
-    });
+    return res
+        .location(`/api/equipment/${equipmentId}`)
+        .status(201)
+        .json({
+            message: 'Equipment created successfully',
+            equipment_id: equipmentId
+        });
 }));
 
 // PUT – Update equipment
@@ -132,10 +135,7 @@ router.delete('/:id', asyncRoute(async (req, res) => {
 
     await equipmentService.deleteEquipment(id);
 
-    return res.json({
-        message: 'Equipment deleted successfully',
-        equipment_id: Number(id)
-    });
+    return res.status(204).send();
 }));
 
 module.exports = router;
