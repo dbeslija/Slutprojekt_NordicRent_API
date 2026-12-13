@@ -16,11 +16,32 @@ function isObject(value) {
 }
 
 
-function validEquipment(body) {
-    return isObject(body)
 
-        // Equipment name
-        && typeof body.name === 'string'
+function validEquipment(body) {
+    if (!isObject(body)) {
+        return false;
+    }
+
+    // Only these fields are allowed
+    const allowedFields = [
+        'name',
+        'dailyRate',
+        'category',
+        'depot',
+        'status'
+    ];
+
+    const keys = Object.keys(body);
+
+    if (
+        keys.length !== allowedFields.length
+        || !keys.every(key => allowedFields.includes(key))
+    ) {
+        return false;
+    }
+
+    // Equipment name
+    return typeof body.name === 'string'
         && body.name.trim().length > 0
         && body.name.trim().length <= 100
 
@@ -46,7 +67,6 @@ function validEquipment(body) {
         // Equipment status
         && ['available', 'unavailable'].includes(body.status);
 }
-
 
 function validEquipmentPatch(body) {
     if (!isObject(body)) {

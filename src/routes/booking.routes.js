@@ -41,6 +41,13 @@ router.get('/:id', asyncRoute(async (req, res) => {
 
     const { id } = req.params;
 
+    // Check that booking ID is valid
+    if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) {
+        return res.status(400).json({
+            error: 'Invalid booking ID'
+        });
+    }
+
     // Retrieve the booking
     const [bookings] = await pool.execute(
         `SELECT
