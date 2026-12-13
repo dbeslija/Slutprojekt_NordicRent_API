@@ -1,3 +1,4 @@
+
 'use strict';
 
 const { ApiError } = require('../utils/ApiError');
@@ -12,6 +13,7 @@ function toApiEquipment(equipment) {
         status: equipment.status
     };
 }
+
 class EquipmentService {
     constructor(repository) {
         this.repository = repository;
@@ -24,7 +26,9 @@ class EquipmentService {
     }
 
     async createEquipment(equipment) {
-        return await this.repository.create(equipment);
+        const id = await this.repository.create(equipment);
+
+        return await this.getEquipmentById(id);
     }
 
     async getEquipmentById(id) {
@@ -44,12 +48,17 @@ class EquipmentService {
     async updateEquipment(id, equipment) {
         await this.getEquipmentById(id);
 
-        return await this.repository.update(id, equipment);
+        await this.repository.update(id, equipment);
+
+        return await this.getEquipmentById(id);
     }
+
     async patchEquipment(id, equipment) {
         await this.getEquipmentById(id);
 
-        return await this.repository.patch(id, equipment);
+        await this.repository.patch(id, equipment);
+
+        return await this.getEquipmentById(id);
     }
 
     async deleteEquipment(id) {

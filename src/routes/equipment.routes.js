@@ -1,3 +1,4 @@
+
 'use strict';
 
 const express = require('express');
@@ -35,6 +36,7 @@ router.get('/', asyncRoute(async (req, res) => {
         depot: req.query.depot,
         sort: req.query.sort
     };
+
     if (!validEquipmentFilters(filters)) {
         return res.status(400).json({
             error: 'Invalid equipment filters'
@@ -71,15 +73,12 @@ router.post('/', requireJsonBody, asyncRoute(async (req, res) => {
         });
     }
 
-    const equipmentId = await equipmentService.createEquipment(req.body);
+    const equipment = await equipmentService.createEquipment(req.body);
 
     return res
-        .location(`/api/equipment/${equipmentId}`)
+        .location(`/api/equipment/${equipment.id}`)
         .status(201)
-        .json({
-            message: 'Equipment created successfully',
-            equipment_id: equipmentId
-        });
+        .json(equipment);
 }));
 
 // PUT – Update equipment
@@ -93,14 +92,10 @@ router.put('/:id', requireJsonBody, asyncRoute(async (req, res) => {
         });
     }
 
-    await equipmentService.updateEquipment(id, req.body);
+    const equipment = await equipmentService.updateEquipment(id, req.body);
 
-    return res.json({
-        message: 'Equipment updated successfully',
-        equipment_id: Number(id)
-    });
+    return res.json(equipment);
 }));
-
 
 // PATCH – Partially update equipment
 router.patch('/:id', requireJsonBody, asyncRoute(async (req, res) => {
@@ -113,14 +108,10 @@ router.patch('/:id', requireJsonBody, asyncRoute(async (req, res) => {
         });
     }
 
-    await equipmentService.patchEquipment(id, req.body);
+    const equipment = await equipmentService.patchEquipment(id, req.body);
 
-    return res.json({
-        message: 'Equipment updated successfully',
-        equipment_id: Number(id)
-    });
+    return res.json(equipment);
 }));
-
 
 // DELETE – Remove equipment
 router.delete('/:id', asyncRoute(async (req, res) => {
