@@ -1,7 +1,13 @@
+
 'use strict';
 
 const express = require('express');
-const pool = require('../db/mysql');
+
+const { BookingRepository } =
+    require('../repositories/BookingRepository');
+
+const { BookingService } =
+    require('../services/BookingService');
 
 const {
     validBooking,
@@ -11,27 +17,16 @@ const {
 const { asyncRoute } = require('../middleware/asyncRoute');
 const { requireJsonBody } = require('../middleware/requireJsonBody');
 
+const pool = require('../db/mysql');
+const bookingRepository = new BookingRepository(pool);
+const bookingService = new BookingService(bookingRepository);
+
 const router = express.Router();
 
 // GET – Retrieve all bookings
 router.get('/', asyncRoute(async (req, res) => {
 
-    const [bookings] = await pool.execute(
-        `SELECT
-            b.booking_id,
-            DATE_FORMAT(b.start_date, '%Y-%m-%d') AS start_date,
-            DATE_FORMAT(b.end_date, '%Y-%m-%d') AS end_date,
-            b.booking_status,
-            c.first_name,
-            c.last_name,
-            d.depot_name
-         FROM bookings AS b
-         JOIN customers AS c
-            ON b.customer_id = c.customer_id
-         JOIN depots AS d
-            ON b.depot_id = d.depot_id
-         ORDER BY b.booking_id ASC`
-    );
+    const bookings = await bookingService.getAllBookings();
 
     return res.json(bookings);
 }));
@@ -49,50 +44,18 @@ router.get('/:id', asyncRoute(async (req, res) => {
     }
 
     // Retrieve the booking
-    const [bookings] = await pool.execute(
-        `SELECT
-            b.booking_id,
-            DATE_FORMAT(b.start_date, '%Y-%m-%d') AS start_date,
-            DATE_FORMAT(b.end_date, '%Y-%m-%d') AS end_date,
-            b.booking_status,
-            c.first_name,
-            c.last_name,
-            d.depot_name
-         FROM bookings AS b
-         JOIN customers AS c
-            ON b.customer_id = c.customer_id
-         JOIN depots AS d
-            ON b.depot_id = d.depot_id
-         WHERE b.booking_id = ?`,
-        [id]
-    );
+    const booking = await bookingService.getBookingById(id);
 
     // Check if the booking exists
-    if (bookings.length === 0) {
+    if (!booking) {
         return res.status(404).json({
             error: 'Booking not found'
         });
     }
 
-    // Retrieve booking lines
-    const [bookingLines] = await pool.execute(
-        `SELECT
-            e.equipment_name,
-            e.daily_price,
-            bl.quantity
-         FROM booking_lines AS bl
-         JOIN equipment AS e
-            ON bl.equipment_id = e.equipment_id
-         WHERE bl.booking_id = ?
-         ORDER BY bl.booking_line_id ASC`,
-        [id]
-    );
-
-    return res.json({
-        ...bookings[0],
-        booking_lines: bookingLines
-    });
+    return res.json(booking);
 }));
+
 // PATCH – Update booking status
 router.patch('/:id/status', requireJsonBody, asyncRoute(async (req, res) => {
 
@@ -113,38 +76,25 @@ router.patch('/:id/status', requireJsonBody, asyncRoute(async (req, res) => {
     }
 
     // Check that booking exists
-    const [bookings] = await pool.execute(
-        `SELECT booking_id
-         FROM bookings
-         WHERE booking_id = ?`,
-        [id]
-    );
+    const bookingExists = await bookingService.bookingExists(id);
 
-    if (bookings.length === 0) {
+    if (!bookingExists) {
         return res.status(404).json({
             error: 'Booking not found'
         });
     }
 
     // Update booking status
-    await pool.execute(
-        `UPDATE bookings
-         SET booking_status = ?
-         WHERE booking_id = ?`,
-        [req.body.booking_status, id]
-    );
+   await bookingService.updateBookingStatus(id, req.body.booking_status);
 
     return res.json({
         booking_id: id,
         booking_status: req.body.booking_status
     });
-
 }));
 
 // POST – Create booking with SQL transaction
 router.post('/', requireJsonBody, asyncRoute(async (req, res) => {
-
-    let connection;
 
     // Validate booking data
     if (!validBooking(req.body)) {
@@ -153,75 +103,12 @@ router.post('/', requireJsonBody, asyncRoute(async (req, res) => {
         });
     }
 
-    const {
-        customer_id,
-        depot_id,
-        start_date,
-        end_date,
-        booking_lines
-    } = req.body;
+    const bookingId = await bookingService.createBooking(req.body);
 
-    try {
-
-        // Get a connection from the pool
-        connection = await pool.getConnection();
-
-        // Start transaction
-        await connection.beginTransaction();
-
-        // Insert booking
-        const [bookingResult] = await connection.execute(
-            `INSERT INTO bookings
-                (customer_id, depot_id, start_date, end_date)
-             VALUES (?, ?, ?, ?)`,
-            [customer_id, depot_id, start_date, end_date]
-        );
-
-        // Get the newly created booking_id
-        const bookingId = bookingResult.insertId;
-
-        // Insert each equipment item into booking_lines
-        for (const line of booking_lines) {
-
-            await connection.execute(
-                `INSERT INTO booking_lines
-                    (booking_id, equipment_id, quantity)
-                 VALUES (?, ?, ?)`,
-                [bookingId, line.equipment_id, line.quantity]
-            );
-
-        }
-
-        // Save all changes
-        await connection.commit();
-
-        return res.status(201).json({
-            message: 'Booking created successfully',
-            booking_id: bookingId
-        });
-
-    } catch (error) {
-
-        // Undo all changes if something fails
-        if (connection) {
-            try {
-                await connection.rollback();
-            } catch (rollbackError) {
-                console.error('Rollback failed:', rollbackError.message);
-            }
-        }
-
-        throw error;
-
-    } finally {
-
-        // Release connection back to the pool
-        if (connection) {
-            connection.release();
-        }
-
-    }
-
+    return res.status(201).json({
+        message: 'Booking created successfully',
+        booking_id: bookingId
+    });
 }));
 
 module.exports = router;

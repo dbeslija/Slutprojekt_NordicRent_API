@@ -1,3 +1,7 @@
+/*
+Checks that the request has a JSON Content-Type.
+Returns a 415 error if the request is not JSON.
+*/
 'use strict';
 
 const { ApiError } = require('../utils/ApiError');
