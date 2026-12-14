@@ -1,3 +1,7 @@
+/*
+Runs async route functions and sends errors
+to the central error handler.
+*/
 'use strict';
 
 function asyncRoute(handler) {

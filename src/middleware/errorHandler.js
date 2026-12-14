@@ -1,3 +1,7 @@
+/*
+Handles API errors and sends the correct
+error response to the client.
+*/
 'use strict';
 
 const { ApiError } = require('../utils/ApiError');
