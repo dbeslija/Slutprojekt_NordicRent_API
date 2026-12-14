@@ -41,7 +41,7 @@ function validBooking(body) {
         && validDate(body.end_date)
 
         // End date cannot be before start date
-        && body.start_date <= body.end_date
+        && body.start_date < body.end_date
 
         // Booking must contain at least one equipment item
         && Array.isArray(body.booking_lines)

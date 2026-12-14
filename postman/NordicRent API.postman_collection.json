@@ -1,0 +1,901 @@
+{
+  "info": {
+    "_postman_id": "e90b696d-f168-44cb-95f2-7e45ff38daee",
+    "name": "NordicRent API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "54155944",
+    "_collection_link": "https://go.postman.co/collection/54155944-e90b696d-f168-44cb-95f2-7e45ff38daee?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "01 Health & lookups",
+      "item": [
+        {
+          "name": "GET health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/health",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/categories",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET depots",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/depots",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "depots"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 Equipment - successful requests",
+      "item": [
+        {
+          "name": "GET equipment list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/equipment",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "equipment"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET equipment filtered and sorted",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/equipment?status=available&sort=dailyRate",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "equipment"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "available"
+                },
+                {
+                  "key": "sort",
+                  "value": "dailyRate"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET one existing equipment",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/equipment/{{equipmentId}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "equipment",
+                "{{equipmentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST create equipment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"Postman Demo\",\r\n  \"category\": \"Camping\",\r\n  \"depot\": \"NordicRent Göteborg City\",\r\n  \"dailyRate\": 179,\r\n  \"status\": \"available\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base}}/api/equipment",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "equipment"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET newly created equipment",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/equipment/{{newEquipmentId}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "equipment",
+                "{{newEquipmentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT replace newly created equipment",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"Postman Demo Updated\",\r\n  \"category\": \"Camping\",\r\n  \"depot\": \"NordicRent Göteborg City\",\r\n  \"dailyRate\": 199,\r\n  \"status\": \"available\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base}}/api/equipment/{{newEquipmentId}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "equipment",
+                "{{newEquipmentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH update new equipment dailyRate",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"dailyRate\": 229\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base}}/api/equipment/{{newEquipmentId}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "equipment",
+                "{{newEquipmentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE newly created equipment",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/equipment/{{newEquipmentId}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "equipment",
+                "{{newEquipmentId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 Bookings - successful requests",
+      "item": [
+        {
+          "name": "GET booking list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/bookings",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET one existing booking",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/bookings/{{bookingId}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST booking with line items",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"customer_id\": 1,\r\n  \"depot_id\": 1,\r\n  \"start_date\": \"2026-12-20\",\r\n  \"end_date\": \"2026-12-21\",\r\n  \"booking_lines\": [\r\n    {\r\n      \"equipment_id\": 1,\r\n      \"quantity\": 1\r\n    }\r\n  ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base}}/api/bookings",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH cancel created booking",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 MongoDB reports - successful reports",
+      "item": [
+        {
+          "name": "POST report",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"equipmentId\": 1,\r\n  \"notes\": \"Postman example: test\",\r\n  \"checklist\": [\r\n    \"straps\",\r\n    \"clips\"\r\n  ],\r\n  \"damageFlag\": false\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base}}/api/reports",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "reports"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET reports for equipment",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/reports/equipment/{{equipmentId}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "equipment",
+                "{{equipmentId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 Errors & boundaries - manual",
+      "item": [
+        {
+          "name": "GET invalid equipment ID text -> 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/equipment/abc",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "equipment",
+                "abc"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET missing equipment ID -> 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/equipment/{{missingId}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "equipment",
+                "{{missingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST equipment missing required field -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "",
+                "value": ""
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"Missing Status\",\r\n  \"category\": \"Camping\",\r\n  \"depot\": \"NordicRent Göteborg City\",\r\n  \"dailyRate\": 99\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base}}/api/equipment",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "equipment"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST equipment negative dailyRate -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"Negative Rate\",\r\n  \"category\": \"Camping\",\r\n  \"depot\": \"NordicRent Göteborg City\",\r\n  \"dailyRate\": -5,\r\n  \"status\": \"available\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base}}/api/equipment",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "equipment"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST equipment unknown field -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"Postman Demo\",\r\n  \"category\": \"Camping\",\r\n  \"depot\": \"NordicRent Göteborg City\",\r\n  \"dailyRate\": 179,\r\n  \"status\": \"available\",\r\n  \"secretField\": true\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base}}/api/equipment",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "equipment"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST wrong Content-Type -> 415",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "plain text not JSON",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base}}/api/equipment",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "equipment"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT equipment incomplete body -> 400",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"Only one field\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base}}/api/equipment/{{equipmentId}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "equipment",
+                "{{equipmentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH equipment empty body -> 400",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base}}/api/equipment/{{equipmentId}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "equipment",
+                "{{equipmentId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE missing equipment -> 404",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/equipment/{{missingId}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "equipment",
+                "{{missingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET invalid sort option -> 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/equipment?sort=DROP_TABLE",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "equipment"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "DROP_TABLE"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET invalid booking ID -> 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/bookings/not-a-number",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "not-a-number"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST booking with empty items -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"customer_id\": 1,\r\n  \"depot_id\": 1,\r\n  \"start_date\": \"2026-12-20\",\r\n  \"end_date\": \"2026-12-21\",\r\n  \"booking_lines\": []\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base}}/api/bookings",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST booking invalid date order -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"customer_id\": 1,\r\n  \"depot_id\": 1,\r\n  \"start_date\": \"2026-12-22\",\r\n  \"end_date\": \"2026-12-20\",\r\n  \"booking_lines\": [\r\n    {\r\n      \"equipment_id\": 1,\r\n      \"quantity\": 1\r\n    }\r\n  ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base}}/api/bookings",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST report invalid damageFlag -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"equipmentId\": {{equipmentId}},\r\n  \"notes\": \"Postman manual example: inspected equipment\",\r\n  \"checklist\": [\r\n    \"Equipment inspected\",\r\n    \"Condition checked\"\r\n  ],\r\n  \"damageFlag\": \"yes\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base}}/api/reports",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "reports"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET unknown route -> 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/this-route-does-not-exist",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "this-route-does-not-exist"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 Conflicts - require your real data",
+      "item": [
+        {
+          "name": "POST duplicate equipment (conditional 409)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"Tent\",\r\n  \"category\": \"Camping\",\r\n  \"depot\": \"NordicRent Göteborg City\",\r\n  \"dailyRate\": 60,\r\n  \"status\": \"available\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base}}/api/equipment",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "equipment"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST overlapping booking (conditional 409)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"customer_id\": 999999,\r\n  \"depot_id\": 1,\r\n  \"start_date\": \"2027-01-10\",\r\n  \"end_date\": \"2027-01-12\",\r\n  \"booking_lines\": [\r\n    {\r\n      \"equipment_id\": 1,\r\n      \"quantity\": 1\r\n    }\r\n  ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base}}/api/bookings",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "New Request",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": ""
+        }
+      },
+      "response": []
+    }
+  ]
+}
