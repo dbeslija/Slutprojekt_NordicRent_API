@@ -1,3 +1,7 @@
+/*
+Creates and configures the Express application,
+registers middleware and API routes, and serves the API documentation and frontend files.
+*/
 'use strict';
 
 const express = require('express');
@@ -19,7 +23,6 @@ const openapiSpec = YAML.parse(
     )
 );
 
-//Den fungerar som en central mottagare och samordnare för inkommande HTTP-förfrågningar
 function createApp() {
     const app = express();
 
@@ -36,8 +39,6 @@ function createApp() {
     app.use('/api', lookupRoutes);
     app.use('/api/reports', reportRoutes);
 
-
-    // GET – API health check
     app.get('/api/health', (req, res) => {
         res.status(200).json({
             status: 'ok',
