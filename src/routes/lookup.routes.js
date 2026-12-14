@@ -1,44 +1,36 @@
 'use strict';
 
 const express = require('express');
+
+const { LookupRepository } =
+    require('../repositories/LookupRepository');
+
+const { LookupService } =
+    require('../services/LookupService');
+
+const { asyncRoute } = require('../middleware/asyncRoute');
+
 const pool = require('../db/mysql');
+
+const lookupRepository = new LookupRepository(pool);
+const lookupService = new LookupService(lookupRepository);
 
 const router = express.Router();
 
 // GET – Retrieve all categories
-router.get('/categories', async (req, res, next) => {
-    try {
-        const [categories] = await pool.execute(
-            `SELECT
-                category_id,
-                category_name
-             FROM categories
-             ORDER BY category_id ASC`
-        );
+router.get('/categories', asyncRoute(async (req, res) => {
 
-        return res.json(categories);
-    } catch (error) {
-        next(error);
-    }
-});
+    const categories = await lookupService.getAllCategories();
+
+    return res.json(categories);
+}));
 
 // GET – Retrieve all depots
-router.get('/depots', async (req, res, next) => {
-    try {
-        const [depots] = await pool.execute(
-            `SELECT
-                depot_id,
-                depot_name,
-                district,
-                phone
-             FROM depots
-             ORDER BY depot_id ASC`
-        );
+router.get('/depots', asyncRoute(async (req, res) => {
 
-        return res.json(depots);
-    } catch (error) {
-        next(error);
-    }
-});
+    const depots = await lookupService.getAllDepots();
+
+    return res.json(depots);
+}));
 
 module.exports = router;
