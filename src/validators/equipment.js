@@ -1,28 +1,21 @@
 'use strict';
 
-// Check that an ID is a positive integer
 function positiveId(value) {
     return /^[1-9]\d*$/.test(String(value ?? ''))
         && Number.isSafeInteger(Number(value));
 }
 
-
-// Check that the submitted data is an object
-// Arrays and null are not accepted
 function isObject(value) {
     return value !== null
         && typeof value === 'object'
         && !Array.isArray(value);
 }
 
-
-
 function validEquipment(body) {
     if (!isObject(body)) {
         return false;
     }
 
-    // Only these fields are allowed
     const allowedFields = [
         'name',
         'dailyRate',
@@ -40,12 +33,10 @@ function validEquipment(body) {
         return false;
     }
 
-    // Equipment name
     return typeof body.name === 'string'
         && body.name.trim().length > 0
         && body.name.trim().length <= 100
 
-        // Daily rate
         && (
             typeof body.dailyRate === 'number'
             || (
@@ -58,13 +49,11 @@ function validEquipment(body) {
         && Number(body.dailyRate) <= 99999999.99
         && /^\d+(\.\d{1,2})?$/.test(String(body.dailyRate).trim())
 
-        // Category and depot names
         && typeof body.category === 'string'
         && body.category.trim().length >= 2
         && typeof body.depot === 'string'
         && body.depot.trim().length >= 2
 
-        // Equipment status
         && ['available', 'unavailable'].includes(body.status);
 }
 
@@ -73,7 +62,6 @@ function validEquipmentPatch(body) {
         return false;
     }
 
-    // At least one allowed field must be provided
     const allowedFields = [
         'name',
         'dailyRate',
@@ -88,7 +76,6 @@ function validEquipmentPatch(body) {
         return false;
     }
 
-    // Validate name only if provided
     if ('name' in body) {
         if (
             typeof body.name !== 'string'
@@ -99,7 +86,6 @@ function validEquipmentPatch(body) {
         }
     }
 
-    // Validate dailyRate only if provided
     if ('dailyRate' in body) {
         if (
             !(
@@ -118,7 +104,6 @@ function validEquipmentPatch(body) {
         }
     }
 
-  // Validate category and depot names only if provided
 if (
     'category' in body
     && (
@@ -139,7 +124,6 @@ if (
     return false;
 }
 
-    // Validate status only if provided
     if (
         'status' in body
         && !['available', 'unavailable'].includes(body.status)
@@ -150,7 +134,7 @@ if (
     return true;
 }
 
-// Validate equipment list filters
+
 function validEquipmentFilters(filters) {
     const allowedSortValues = [
         'name',
