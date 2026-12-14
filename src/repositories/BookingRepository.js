@@ -1,4 +1,5 @@
-
+// Handles all database operations related to bookings.
+// Retrieves, creates and updates bookings in the MySQL database.
 'use strict';
 
 class BookingRepository {
