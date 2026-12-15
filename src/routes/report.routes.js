@@ -46,7 +46,7 @@ router.post('/', requireJsonBody, asyncRoute(async (req, res) => {
     });
 }));
 
-// GET – Retrieve equipment reports from MongoDB
+
 router.get('/equipment/:id', asyncRoute(async (req, res) => {
 
     const { id } = req.params;

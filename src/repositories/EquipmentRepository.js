@@ -84,7 +84,8 @@ class EquipmentRepository {
             sql += ' AND d.depot_name = ?';
             values.push(depot);
         }
-
+        
+        //accepted sortoptions
         const sortOptions = {
             name: 'e.equipment_name ASC',
             '-name': 'e.equipment_name DESC',
@@ -108,7 +109,6 @@ class EquipmentRepository {
             status
         } = equipment;
 
-        // Convert category and depot names to database IDs
         const { categoryId, depotId } =
             await this.resolveCategoryAndDepot(category, depot);
 
@@ -164,7 +164,6 @@ class EquipmentRepository {
             status
         } = equipment;
 
-        // Convert category and depot names to database IDs
         const { categoryId, depotId } =
             await this.resolveCategoryAndDepot(category, depot);
 

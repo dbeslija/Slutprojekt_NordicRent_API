@@ -70,7 +70,7 @@ class BookingRepository {
         };
     }
 
-    async findStatusById(id) {
+    async existsById(id) {
         const [bookings] = await this.pool.execute(
             `SELECT booking_id
              FROM bookings

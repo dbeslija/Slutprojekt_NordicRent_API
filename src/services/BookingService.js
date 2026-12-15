@@ -15,7 +15,7 @@ class BookingService {
     }
 
     async bookingExists(id) {
-        return await this.repository.findStatusById(id);
+        return await this.repository.existsById(id);
     }
 
     async updateBookingStatus(id, status) {

@@ -31,7 +31,6 @@ class ReportRepository {
         return result.insertedId;
     }
 
-    // Retrieve reports for specific equipment
     async findByEquipmentId(equipmentId) {
         return await this.reportsCollection()
             .find({ equipmentId: equipmentId })
