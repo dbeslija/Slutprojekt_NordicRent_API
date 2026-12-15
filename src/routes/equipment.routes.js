@@ -27,7 +27,6 @@ const equipmentService = new EquipmentService(equipmentRepository);
 
 const router = express.Router();
 
-// GET – Retrieve all equipment
 router.get('/', asyncRoute(async (req, res) => {
 
     const filters = {
@@ -48,7 +47,6 @@ router.get('/', asyncRoute(async (req, res) => {
     return res.json(equipment);
 }));
 
-// GET – Retrieve equipment by ID
 router.get('/:id', asyncRoute(async (req, res) => {
 
     const { id } = req.params;
@@ -64,7 +62,6 @@ router.get('/:id', asyncRoute(async (req, res) => {
     return res.json(equipment);
 }));
 
-// POST – Create equipment
 router.post('/', requireJsonBody, asyncRoute(async (req, res) => {
 
     if (!validEquipment(req.body)) {
@@ -81,7 +78,6 @@ router.post('/', requireJsonBody, asyncRoute(async (req, res) => {
         .json(equipment);
 }));
 
-// PUT – Update equipment
 router.put('/:id', requireJsonBody, asyncRoute(async (req, res) => {
 
     const { id } = req.params;
@@ -97,7 +93,7 @@ router.put('/:id', requireJsonBody, asyncRoute(async (req, res) => {
     return res.json(equipment);
 }));
 
-// PATCH – Partially update equipment
+
 router.patch('/:id', requireJsonBody, asyncRoute(async (req, res) => {
 
     const { id } = req.params;
@@ -113,7 +109,6 @@ router.patch('/:id', requireJsonBody, asyncRoute(async (req, res) => {
     return res.json(equipment);
 }));
 
-// DELETE – Remove equipment
 router.delete('/:id', asyncRoute(async (req, res) => {
 
     const { id } = req.params;
